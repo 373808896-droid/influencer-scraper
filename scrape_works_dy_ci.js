@@ -99,9 +99,14 @@ let stats = {
       ]
     };
 
+    let browser;
     if (IS_CI) {
       // CI环境使用系统chromium
-      context = await chromium.launch(launchOpts);
+      browser = await chromium.launch(launchOpts);
+      context = await browser.newContext({
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        viewport: { width: 1280, height: 800 },
+      });
     } else {
       // 本地环境使用持久化上下文（保留登录态）
       const browserPath = process.env.BROWSER_PATH || 'D:\\QQBrowser\\21.0.8335.400\\QQBrowser.exe';
@@ -250,6 +255,7 @@ let stats = {
   // ====== 6. 关闭浏览器 ======
   log('\n[6/6] 完成！');
   await context.close();
+  if (browser) await browser.close();
 
   // 输出最终汇总
   printSummary();
