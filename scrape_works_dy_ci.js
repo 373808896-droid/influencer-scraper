@@ -87,6 +87,8 @@ let stats = {
   log('\n[2/6] 启动浏览器...');
 
   let context;
+  let browser;
+
   try {
     const launchOpts = {
       headless: IS_HEADLESS,
@@ -99,7 +101,6 @@ let stats = {
       ]
     };
 
-    let browser;
     if (IS_CI) {
       // CI环境使用系统chromium
       browser = await chromium.launch(launchOpts);
