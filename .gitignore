@@ -1,0 +1,71 @@
+# === 依赖 ===
+node_modules/
+
+# === 敏感信息（绝对不能提交！）===
+douyin_cookies.txt
+cookies.txt
+browser_session/
+*.cookie
+.env
+.env.*
+extract_cookies.js
+
+# === 工作目录（个人配置）===
+.workbuddy/
+
+# === 嵌套仓库 ===
+influencer-management/
+
+# === 日志和临时文件 ===
+*.log
+*.txt
+!CI_SETUP.md
+!PLAN_works_scrape.md
+!README.md
+
+# === 抓取结果数据（大文件/中间产物）===
+scrape_results*.json
+works_*.json
+influencer_data.json
+influencer_mapping.json
+influencer_scraped_data.json
+records.json
+*.xlsx
+check_*.js
+
+# === 输出产物 ===
+抖音达人作品数据.xlsx
+B站达人作品数据.xlsx
+B站达人作品数据_4月.xlsx
+快手达人作品数据.xlsx
+
+# === 调试/诊断文件 ===
+diag_*
+*_diag_*
+
+# === 垃圾文件（异常命名的残留）==
+{*
+}*
+0)*
+console.*
+r.followers
+i.platforms*
+
+# === 操作系统 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Playwright ===
+playwright-report/
+test-results/
+
+# === npm ===
+npm-debug.log*
+package-lock.json

@@ -1,0 +1,91 @@
+# 抖音达人作品数据自动抓取 + 微信通知（Server酱）
+# 
+# 触发方式：
+#   1. 每天早上 9:00（UTC+8）自动运行
+#   2. 手动触发：GitHub Actions 页面点击 "Run workflow"
+#
+# 前置配置（GitHub Secrets）：
+#   DOUYIN_COOKIES:      抖音登录后的 Cookie 字符串
+#   SERVERCHAN_SENDKEY:  Server酱 SendKey（微信通知）
+
+name: 抖音数据自动抓取
+
+on:
+  schedule:
+    # UTC 01:00 = 北京时间 09:00，每天执行
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: '平台选择'
+        required: false
+        default: 'douyin'
+        type: choice
+        options:
+          - douyin
+          - kuaishou
+          - all
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    
+    steps:
+      # 1. Checkout 代码
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # 2. 安装 Node.js
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3. 安装依赖
+      - name: 安装项目依赖
+        run: |
+          npm install playwright xlsx
+          npx playwright install chromium --with-deps
+
+      # 4. 执行抖音数据抓取
+      - name: 抓取抖音作品数据
+        id: scrape
+        env:
+          DOUYIN_COOKIES: ${{ secrets.DOUYIN_COOKIES }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          CI_MODE: 'true'
+          HEADLESS: 'true'
+        run: |
+          node scrape_works_dy_ci.js 2>&1 | tee scrape_log.txt
+
+      # 5. 上传结果文件
+      - name: 上传抓取结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: douyin-data-${{ github.run_number }}
+          path: |
+            抖音达人作品数据.xlsx
+            works_douyin.json
+            _scrape_stats.json
+          retention-days: 30
+
+      # 6. 提交数据到仓库
+      - name: 提交更新后的数据文件
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add -A
+          git diff --cached --quiet || git commit -m "📊 抖音数据自动抓取 $(date '+%Y-%m-%d %H:%M')"
+          git push || echo "⚠️ 推送失败或无变更"
+
+      # 7. 发送微信通知
+      - name: 发送微信通知
+        if: always()
+        env:
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          RUN_STATUS: ${{ job.status }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          node scripts/wecom_notify.js 2>&1 || echo "⚠️ 通知发送失败"

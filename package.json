@@ -1,0 +1,21 @@
+{
+  "name": "claw",
+  "version": "1.0.0",
+  "description": "",
+  "main": "read_excel.js",
+  "scripts": {
+    "scrape:dy:test": "node scrape_works_dy.js",
+    "scrape:dy:v3": "node scrape_works_dy_v3.js",
+    "scrape:dy:ci": "MAX_INFLUENCERS=2 CI_MODE=true HEADLESS=true node scrape_works_dy_ci.js",
+    "scrape:dy:full": "CI_MODE=false HEADLESS=false node scrape_works_dy_ci.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "mongoose": "^9.5.0",
+    "playwright": "^1.59.1",
+    "xlsx": "^0.18.5"
+  }
+}
