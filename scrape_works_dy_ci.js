@@ -121,7 +121,7 @@ let stats = {
     throw new Error(`浏览器启动失败: ${e.message}`);
   }
 
-  const mainPage = context.pages()[0] || await context.newPage();
+  const mainPage = await context.newPage();
 
   // ====== 3. 登录抖音（设置Cookie）=====
   log('\n[3/6] 准备登录状态...');
